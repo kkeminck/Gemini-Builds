@@ -1,3 +1,4 @@
+
 export enum PlotMode {
   HS = 'HS', // Hue vs Saturation
   HV = 'HV', // Hue vs Value
@@ -23,6 +24,15 @@ export interface ColorPoint {
   rgb: RGB;
   hsv: HSV;
   isValid: boolean;
+}
+
+export interface GeneratedPalette {
+  colors: {
+    hex: string;
+    hsv: HSV;
+    note: string;
+  }[];
+  type: string;
 }
 
 export const DEFAULT_PALETTE = `#007bff

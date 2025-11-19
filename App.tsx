@@ -1,7 +1,8 @@
 
 import React, { useState, useMemo, useRef } from 'react';
-import { PlotMode, DEFAULT_PALETTE } from './types';
+import { PlotMode, DEFAULT_PALETTE, GeneratedPalette } from './types';
 import { generateColorPoints } from './utils/colorUtils';
+import { generateSmartPalette } from './utils/generationUtils';
 import Controls from './components/Controls';
 import SpectrumCanvas from './components/SpectrumCanvas';
 import ResultsTable from './components/ResultsTable';
@@ -16,6 +17,9 @@ const App: React.FC = () => {
   const [showVoidMap, setShowVoidMap] = useState<boolean>(false);
   const [voidRadius, setVoidRadius] = useState<number>(60);
   
+  // Generated Palette State
+  const [generatedPalette, setGeneratedPalette] = useState<GeneratedPalette | null>(null);
+
   // Canvas Reference for export
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -29,6 +33,14 @@ const App: React.FC = () => {
       link.href = canvasRef.current.toDataURL('image/png');
       link.click();
     }
+  };
+
+  const handleGeneratePalette = () => {
+    // Ensure void map is visible if user clicks generate
+    if (!showVoidMap) setShowVoidMap(true);
+
+    const result = generateSmartPalette(points, mode, fixedHue, voidRadius);
+    setGeneratedPalette(result);
   };
 
   return (
@@ -72,6 +84,8 @@ const App: React.FC = () => {
               onShowVoidMapChange={setShowVoidMap}
               voidRadius={voidRadius}
               onVoidRadiusChange={setVoidRadius}
+              onGenerate={handleGeneratePalette}
+              generatedPalette={generatedPalette}
             />
           </div>
 

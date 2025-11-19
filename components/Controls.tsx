@@ -1,6 +1,7 @@
+
 import React from 'react';
-import { PlotMode } from '../types';
-import { Layers, Sun, Palette, Map as MapIcon, Info } from 'lucide-react';
+import { PlotMode, GeneratedPalette } from '../types';
+import { Layers, Sun, Palette, Map as MapIcon, Info, Sparkles, Copy, Check } from 'lucide-react';
 
 interface ControlsProps {
   rawInput: string;
@@ -14,6 +15,8 @@ interface ControlsProps {
   onShowVoidMapChange: (show: boolean) => void;
   voidRadius: number;
   onVoidRadiusChange: (radius: number) => void;
+  onGenerate: () => void;
+  generatedPalette: GeneratedPalette | null;
 }
 
 const Controls: React.FC<ControlsProps> = ({
@@ -28,7 +31,17 @@ const Controls: React.FC<ControlsProps> = ({
   onShowVoidMapChange,
   voidRadius,
   onVoidRadiusChange,
+  onGenerate,
+  generatedPalette,
 }) => {
+  const [copiedHex, setCopiedHex] = React.useState<string | null>(null);
+
+  const handleCopy = (hex: string) => {
+    navigator.clipboard.writeText(hex);
+    setCopiedHex(hex);
+    setTimeout(() => setCopiedHex(null), 2000);
+  };
+
   return (
     <div className="flex flex-col gap-6 h-full">
       {/* Text Area Input */}
@@ -147,7 +160,7 @@ const Controls: React.FC<ControlsProps> = ({
                 Gap Analysis
             </h3>
             
-            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-4">
+            <div className="bg-slate-50 p-4 rounded-lg border border-slate-200 space-y-5">
                 <div className="flex items-center justify-between">
                     <span className="text-sm font-medium text-slate-700">Show Void Map</span>
                     <button 
@@ -176,6 +189,39 @@ const Controls: React.FC<ControlsProps> = ({
                         <Info className="w-3 h-3 shrink-0" />
                         Obscures used color clusters to reveal available spectrum gaps.
                     </p>
+
+                    <button
+                      onClick={onGenerate}
+                      className="mt-5 w-full flex items-center justify-center gap-2 bg-slate-900 hover:bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors shadow-sm"
+                    >
+                      <Sparkles className="w-4 h-4 text-indigo-300" />
+                      Generate Void Palette
+                    </button>
+
+                    {generatedPalette && generatedPalette.colors.length > 0 && (
+                      <div className="mt-4 pt-4 border-t border-slate-200 animate-in fade-in slide-in-from-top-2">
+                        <div className="flex justify-between items-center mb-2">
+                          <span className="text-xs font-bold text-slate-600 uppercase">Proposed {generatedPalette.type}</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2">
+                          {generatedPalette.colors.map((col, idx) => (
+                            <div key={idx} className="flex items-center bg-white border border-slate-200 p-1 rounded-md gap-2 group hover:border-indigo-300 transition-colors">
+                                <div className="w-8 h-8 rounded bg-slate-100 shadow-inner" style={{ backgroundColor: col.hex }} />
+                                <div className="flex-1 min-w-0">
+                                    <p className="text-xs font-mono font-medium text-slate-800 truncate">{col.hex}</p>
+                                    <p className="text-[10px] text-slate-400 truncate">{col.note}</p>
+                                </div>
+                                <button 
+                                  onClick={() => handleCopy(col.hex)}
+                                  className="p-1 hover:bg-slate-100 rounded text-slate-400 hover:text-indigo-600"
+                                >
+                                  {copiedHex === col.hex ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                                </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                 </div>
             </div>
         </div>
