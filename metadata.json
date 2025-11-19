@@ -1,0 +1,5 @@
+{
+  "name": "ChromaMapper-V1",
+  "description": "A simple tool I built to map colours on an RGB spectrum. Analyze color palettes by plotting hex codes onto Hue-Saturation, Hue-Value, or Saturation-Value planes.  I use this for doing brand audit analysis to find ownable colour palettes within the space.",
+  "requestFramePermissions": []
+}
